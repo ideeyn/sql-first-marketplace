@@ -24,6 +24,9 @@ public static partial class purchase_query
         cmd.Parameters.AddWithValue("@product_ids_csv", string.Join(",", input.product_ids));
         cmd.Parameters.AddWithValue("@shipments_xml", to_xml("shipments", input.shipments).nullable());
         cmd.Parameters.AddWithValue("@vouchers_xml", to_xml("vouchers", input.vouchers).nullable());
+        // why I used positional argument and addwithvalue instead of explicit types? because not many that know API
+        // while many of them might change the procedure parameter names or types. so this is just my pragmatic take,
+        // this will work as long the param orders are not changed. 
 
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         return await purchase_preview_model.from_reader_async(reader, ct) ?? new();
