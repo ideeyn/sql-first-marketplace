@@ -9,6 +9,7 @@ CREATE TABLE dbo.voucher_master (
     --   targeting & limits : company_code (nullable), product_id (nullable), claim_quota, min_qty, min_spend
     --   discount math      : discount_flat, discount_percent (0..100), discount_percent_upto
     --   lifecycle & audit  : created_by, created_at, edited_at, hidden_at, deleted_at
+    
     CONSTRAINT PK_voucher_master PRIMARY KEY CLUSTERED (voucher_id),
     CONSTRAINT CK_voucher_types CHECK (
         CAST(per_product AS INT) + CAST(per_shipment AS INT) + CAST(per_company AS INT) + CAST(per_transaction AS INT) = 1

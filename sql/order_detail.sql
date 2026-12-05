@@ -16,7 +16,7 @@ CREATE TABLE dbo.order_detail (
     CONSTRAINT CK_order_detail_tax        CHECK (tax_percent >= 0 AND tax_percent <= 100)
 );
 
--- Covering index avoids key lookups on hot checkout summary & settlement joins
+-- Covering index avoids key lookups on hot checkout summary & settlement joins.
 CREATE NONCLUSTERED INDEX NCI_order_detail_checkout
     ON dbo.order_detail (checkout_id)
     INCLUDE (sub_invoice_no, qty, unit_price, tax_percent);
