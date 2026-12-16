@@ -1,4 +1,4 @@
-# SQL-First Marketplace Backend Architecture (.NET 8 + Legacy old SQL Server)
+# SQL-First Marketplace Backend Architecture (.NET 10 + Legacy old SQL Server)
 
 A live app with about `25,000 base users` *(iOS & Android)* need to re-design its marketplace. So I document what I did during the migration here, as my architectural take.
 
@@ -12,7 +12,7 @@ A live app with about `25,000 base users` *(iOS & Android)* need to re-design it
 - **What it was before**:
   - Stock lived in `SQL-Server`, while cart and checkout are in `Postgres`. Data drift happened, because the old API couldn't "wrap" them in one TRAN. so it might write/update only to one DB but failed to do to the other DB.
   - The old one is simply, you can only checkout a single product at a time. It is an add-on feature on the app, like, nice to have. You can see, why I need to redesign this when it becomes one of app's main direction.
-- **Stacks**: from the third-party team, it is `Express with Postgres` and a connection to our SQL-Server. My job is to `bring-them-home` to `all SQL-Server with .NET8` due to team's Microsoft-centric habit. ~75% of our team know SQL-Server and C# (mainly VB) already, but no one used Postgres or Express before. Worth to note, our SQL-Server is a very-old version, so yes I lose some advantages that are only available in newer SQL-Server.
+- **Stacks**: from the third-party team, it is `Express with Postgres` and a connection to our SQL-Server. My job is to `bring-them-home` to `all SQL-Server with .NET10` due to team's Microsoft-centric habit. ~75% of our team know SQL-Server and C# (mainly VB) already, but no one used Postgres or Express before. Worth to note, our SQL-Server is a very-old version, so yes I lose some advantages that are only available in newer SQL-Server.
 - **Team size**: the people assigned to this task are 3. `one leader` mainly to give direction (not necessarily do the code), `one FE person` that do the Flutter and Laravel side, and `me`. My scope is to redesign the table in SQL Server, create all the endpoints, test them, and document in a rest API similar to Postman.
 - **Time constraints**: We were actively doing another migration for the entire authentication system from `phone-based` single session, to `multiple-session` with oauth, email, and phone mounted on top (another redesign, story is on another repo). With that on schedule, and many other minor projects, we had the marketplace targeted a 2 month deadline before re-launch.
 - **Rule constraints**: I should also listen to team directions. They asked to (1) `not create too much tables` (and they actually created the "empty" stub, so I might only edit that or just request permission to add extra tables). (2) Because we have less people that know about API, and the logic might also mirror in desktop programs, so `business logic should live in procedures` and not in API. So I created self-contained procedures per-endpoint with small or no blast radius at all.
@@ -28,7 +28,7 @@ flowchart LR
     M["Flutter App"] --> A["app.* Controllers"]
     PG["Xendit"] --> H["hook.* Controllers"]
 
-    subgraph API[".NET 8 Thin API"]
+    subgraph API[".NET 10 Thin API"]
         AD --> Q
         A --> Q["Shared Partial Query Layer"]
         H --> Q
@@ -269,4 +269,4 @@ Here all what my test covered:
 ## Repository Layout
 
 - [sql/](sql/) — Table mocks, ofcourse not run-able. Just for example.
-- [net8/](net8/) — Representative 5-file `purchase` slice (`controller` → `input` → `query` → `model` → `DTO`), plus 2 xendit mock files.
+- [net/](net/) — Representative 5-file `purchase` slice (`controller` → `input` → `query` → `model` → `DTO`), plus 2 xendit mock files.
